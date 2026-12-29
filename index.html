@@ -329,7 +329,7 @@
         <div>
           <h1>MTEC Bore and Key Quoting Tool</h1>
           <div class="subtitle">Staff-friendly pricing calculator for metric and imperial machining work.</div>
-          <div class="app-version" id="appVersionHeader">Version 4.2</div>
+          <div class="app-version" id="appVersionHeader">Version 4.3</div>
         </div>
       </div>
       <div class="button-row">
@@ -449,14 +449,14 @@
     </section>
 
 
-    <footer class="version-footer" id="appVersionFooter">MTEC Bore &amp; Key — Version 4.2</footer>
+    <footer class="version-footer" id="appVersionFooter">MTEC Bore &amp; Key — Version 4.3</footer>
   </main>
 
   <script>
     // Version information is defined here so the header, admin panel, footer
     // and emailed order summary always refer to the same release.
-    const APP_VERSION = "4.2";
-    const APP_BUILD_DATE = "22 October 2026";
+    const APP_VERSION = "4.3";
+    const APP_BUILD_DATE = "29 December 2026";
     
 
     // Deferred features: the original controls, Admin rates and pricing code remain
@@ -718,7 +718,11 @@
       const beforeGeneralIncrease = beforeMaterialMultiplier * materialMultiplier;
       // General increase applies once to the complete price.
       const increaseMultiplier = 1 + Number(settings.general_price_increase) / 100;
-      const unitPrice = beforeGeneralIncrease * increaseMultiplier;
+      // Round each quoted unit to whole pennies BEFORE multiplying by quantity.
+      // This ensures the visible unit price and visible line total always agree.
+      // Example: 21.125 -> £21.13; two units -> £42.26, not £42.25.
+      const unitPricePence = Math.round((beforeGeneralIncrease * increaseMultiplier + Number.EPSILON) * 100);
+      const unitPrice = unitPricePence / 100;
 
       return {
         ...state,
@@ -731,7 +735,7 @@
         boreWithKeyway,
         otherMachining,
         grubCharge,
-        lineTotal: unitPrice * state.qty,
+        lineTotal: (unitPricePence * state.qty) / 100,
         isNonStandard,
         qtyDiscount,
         unpricedOperations: ARCHIVED_MACHINING_ENABLED ? [
